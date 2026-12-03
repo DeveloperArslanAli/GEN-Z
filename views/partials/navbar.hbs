@@ -1,0 +1,57 @@
+<header class="site-header">
+  <nav class="container navbar" aria-label="Main navigation">
+    <a class="navbar__brand" href="/" aria-label="GenZ Innovators Home">
+      <img src="/images/genz-logo.svg" alt="GenZ Innovators" class="navbar__logo" />
+    </a>
+
+    <ul class="navbar__links">
+      <li><a class="nav-link {{#if (eq activeNav 'home')}}nav-link--active{{/if}}" href="/" {{#if (eq activeNav 'home')}}aria-current="page"{{/if}}>Home</a></li>
+      <li><a class="nav-link {{#if (eq activeNav 'research')}}nav-link--active{{/if}}" href="/research" {{#if (eq activeNav 'research')}}aria-current="page"{{/if}}>Research</a></li>
+      <li><a class="nav-link {{#if (eq activeNav 'projects')}}nav-link--active{{/if}}" href="/projects" {{#if (eq activeNav 'projects')}}aria-current="page"{{/if}}>Academic Projects</a></li>
+      <li><a class="nav-link {{#if (eq activeNav 'islamic')}}nav-link--active{{/if}}" href="/islamic-teaching" {{#if (eq activeNav 'islamic')}}aria-current="page"{{/if}}>Islamic Teaching</a></li>
+      <li><a class="nav-link {{#if (eq activeNav 'contact')}}nav-link--active{{/if}}" href="/contact" {{#if (eq activeNav 'contact')}}aria-current="page"{{/if}}>Contact</a></li>
+    </ul>
+
+    <div class="navbar__actions">
+      {{#if currentUser}}
+        {{#if (eq currentUser.role 'ADMIN')}}
+          <a class="nav-link {{#if (eq activeNav 'admin')}}nav-link--active{{/if}}" href="/admin" {{#if (eq activeNav 'admin')}}aria-current="page"{{/if}}>Admin Portal</a>
+        {{else}}
+          <a class="nav-link {{#if (eq activeNav 'tutor')}}nav-link--active{{/if}}" href="/tutor" {{#if (eq activeNav 'tutor')}}aria-current="page"{{/if}}>Tutor Portal</a>
+        {{/if}}
+        <button type="button" class="btn btn--secondary" data-logout-btn>Logout</button>
+      {{/if}}
+    </div>
+
+    <button
+      type="button"
+      id="mobile-nav-toggle"
+      class="navbar__toggle"
+      aria-expanded="false"
+      aria-controls="mobile-nav-drawer"
+      aria-label="Toggle navigation menu"
+    >
+      <span aria-hidden="true">&#9776;</span>
+    </button>
+  </nav>
+
+  <div id="mobile-nav-drawer" class="mobile-drawer" hidden>
+    <ul class="mobile-drawer__list">
+      <li><a class="nav-link {{#if (eq activeNav 'home')}}nav-link--active{{/if}}" href="/" {{#if (eq activeNav 'home')}}aria-current="page"{{/if}}>Home</a></li>
+      <li><a class="nav-link {{#if (eq activeNav 'research')}}nav-link--active{{/if}}" href="/research" {{#if (eq activeNav 'research')}}aria-current="page"{{/if}}>Research</a></li>
+      <li><a class="nav-link {{#if (eq activeNav 'projects')}}nav-link--active{{/if}}" href="/projects" {{#if (eq activeNav 'projects')}}aria-current="page"{{/if}}>Academic Projects</a></li>
+      <li><a class="nav-link {{#if (eq activeNav 'islamic')}}nav-link--active{{/if}}" href="/islamic-teaching" {{#if (eq activeNav 'islamic')}}aria-current="page"{{/if}}>Islamic Teaching</a></li>
+      <li><a class="nav-link {{#if (eq activeNav 'contact')}}nav-link--active{{/if}}" href="/contact" {{#if (eq activeNav 'contact')}}aria-current="page"{{/if}}>Contact</a></li>
+      {{#if currentUser}}
+        {{#if (eq currentUser.role 'ADMIN')}}
+          <li><a class="nav-link {{#if (eq activeNav 'admin')}}nav-link--active{{/if}}" href="/admin" {{#if (eq activeNav 'admin')}}aria-current="page"{{/if}}>Admin Portal</a></li>
+        {{else}}
+          <li><a class="nav-link {{#if (eq activeNav 'tutor')}}nav-link--active{{/if}}" href="/tutor" {{#if (eq activeNav 'tutor')}}aria-current="page"{{/if}}>Tutor Portal</a></li>
+        {{/if}}
+        <li><button type="button" class="btn btn--secondary" data-logout-btn>Logout</button></li>
+      {{else}}
+        <li><a class="btn btn--primary {{#if (eq activeNav 'login')}}nav-link--active{{/if}}" href="/login" {{#if (eq activeNav 'login')}}aria-current="page"{{/if}}>Portal Login</a></li>
+      {{/if}}
+    </ul>
+  </div>
+</header>

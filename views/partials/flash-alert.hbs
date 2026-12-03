@@ -1,0 +1,6 @@
+{{#if flashMessage}}
+<div class="alert alert--{{#if flashType}}{{flashType}}{{else}}info{{/if}}" role="{{#if (eq flashType 'error')}}alert{{else}}status{{/if}}">
+  <span>{{flashMessage}}</span>
+  <button type="button" class="alert__dismiss" data-dismiss-alert aria-label="Dismiss notification">&times;</button>
+</div>
+{{/if}}

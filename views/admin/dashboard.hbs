@@ -1,0 +1,1058 @@
+<section class="page-header">
+  <div class="container cta-band">
+    <div class="cta-band__copy">
+      <h1>Admin Operations Portal</h1>
+      <p class="page-header__lead">
+        Manage research articles, semester &amp; FYP projects, local media uploads, regional Islamic programs, tutor &amp; student operations, inquiries, and schedule adherence.
+      </p>
+    </div>
+    <div class="cta-band__actions">
+      <a href="/tutor" class="btn btn--secondary">Inspect Tutor Portal</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container admin-layout">
+    <div id="admin-alert" class="alert alert--info" role="status" hidden>
+      <span id="admin-alert-text"></span>
+    </div>
+
+    <!-- Admin Section Navigation Tabs -->
+    <div class="admin-tabs" role="tablist" aria-label="Admin sections" data-admin-nav>
+      <button type="button" class="admin-tab-btn is-active" role="tab" aria-selected="true" aria-controls="tab-analytics" data-admin-tab="analytics">Analytics</button>
+      <button type="button" class="admin-tab-btn" role="tab" aria-selected="false" aria-controls="tab-projects" data-admin-tab="projects">Projects</button>
+      <button type="button" class="admin-tab-btn" role="tab" aria-selected="false" aria-controls="tab-research" data-admin-tab="research">Research</button>
+      <button type="button" class="admin-tab-btn" role="tab" aria-selected="false" aria-controls="tab-islamic" data-admin-tab="islamic">Islamic Programs</button>
+      <button type="button" class="admin-tab-btn" role="tab" aria-selected="false" aria-controls="tab-tutors" data-admin-tab="tutors">Tutors</button>
+      <button type="button" class="admin-tab-btn" role="tab" aria-selected="false" aria-controls="tab-students" data-admin-tab="students">Students</button>
+      <button type="button" class="admin-tab-btn" role="tab" aria-selected="false" aria-controls="tab-classes" data-admin-tab="classes">Classes</button>
+      <button type="button" class="admin-tab-btn" role="tab" aria-selected="false" aria-controls="tab-monitoring" data-admin-tab="monitoring">Monitoring</button>
+      <button type="button" class="admin-tab-btn" role="tab" aria-selected="false" aria-controls="tab-inquiries" data-admin-tab="inquiries">Inquiries</button>
+    </div>
+
+    <!-- 1. ANALYTICS -->
+    <section id="tab-analytics" class="admin-panel stack-lg" role="tabpanel" aria-labelledby="heading-analytics">
+      <h2 id="heading-analytics">Platform Analytics</h2>
+
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-card__value" id="kpi-research">{{analytics.researchArticles}}</div>
+          <div class="kpi-card__label">Published Articles</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-card__value" id="kpi-projects">{{analytics.academicProjects}}</div>
+          <div class="kpi-card__label">Published Projects</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-card__value" id="kpi-media">{{analytics.projectMedia}}</div>
+          <div class="kpi-card__label">Media Files</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-card__value" id="kpi-tutors">{{analytics.activeTutors}}</div>
+          <div class="kpi-card__label">Active Tutors</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-card__value" id="kpi-students">{{analytics.activeStudents}}</div>
+          <div class="kpi-card__label">Active Students</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-card__value" id="kpi-inquiries">{{analytics.totalInquiries}}</div>
+          <div class="kpi-card__label">Total Inquiries</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-card__value" id="kpi-adherence">{{analytics.adherenceRatePct}}%</div>
+          <div class="kpi-card__label">Adherence Rate</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-card__value" id="kpi-sessions">{{analytics.sessionNoteStats.completedCount}}</div>
+          <div class="kpi-card__label">Sessions Completed</div>
+        </article>
+      </div>
+
+      <article class="card">
+        <h3>Session Adherence Overview</h3>
+        <p>{{analytics.sessionNoteStats.completedCount}} of {{analytics.sessionNoteStats.totalNotes}} logged sessions marked Completed ({{analytics.adherenceRatePct}}%).</p>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: {{analytics.adherenceRatePct}}%;"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 2. PROJECTS & MEDIA -->
+    <section id="tab-projects" class="admin-panel stack-lg" role="tabpanel" aria-labelledby="heading-projects" hidden>
+      <div class="card__header-row">
+        <h2 id="heading-projects">Academic Projects &amp; Media</h2>
+        <button type="button" class="btn btn--primary btn--sm" data-open-modal="modal-create-project">+ New Project</button>
+      </div>
+
+      <article class="card">
+        <h3>Upload Project Media (Image or Video)</h3>
+        <form id="form-upload-media" class="form-stack" enctype="multipart/form-data">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="upload-project-id">Target Project</label>
+              <select id="upload-project-id" name="projectId" class="form-control" required>
+                {{#each projects}}
+                  <option value="{{id}}">{{title}} ({{tierLabel}})</option>
+                {{/each}}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="upload-media-file">Media File (.jpg, .png, .webp, .mp4, .webm)</label>
+              <input id="upload-media-file" name="file" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="upload-media-caption">Caption (optional)</label>
+            <input id="upload-media-caption" name="caption" type="text" class="form-control" maxlength="300" placeholder="Architecture diagram or walkthrough demo" />
+          </div>
+          <div>
+            <button type="submit" class="btn btn--primary">Upload Media</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card">
+        <h3>All Projects</h3>
+        <div class="table-wrap">
+          <table id="projects-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Tier</th>
+                <th>Domain</th>
+                <th>Tech Stack</th>
+                <th>Media</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each projects}}
+                <tr data-project-id="{{id}}">
+                  <td>
+                    <strong>{{title}}</strong><br />
+                    <small>{{slug}}</small>
+                  </td>
+                  <td><span class="badge badge--info">{{tierLabel}}</span></td>
+                  <td>{{domain}}</td>
+                  <td>{{techStackJoined}}</td>
+                  <td>
+                    <div>{{mediaCount}} file(s)</div>
+                    {{#each media}}
+                      <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+                        <a href="{{publicUrl}}" target="_blank" rel="noopener noreferrer">{{originalName}}</a>
+                        <button type="button" class="btn btn--danger btn--sm" data-delete-media data-project-id="{{../id}}" data-media-id="{{id}}">Remove</button>
+                      </div>
+                    {{/each}}
+                  </td>
+                  <td>
+                    {{#if isPublished}}
+                      <span class="badge badge--success">Published</span>
+                    {{else}}
+                      <span class="badge badge--warning">Draft</span>
+                    {{/if}}
+                  </td>
+                  <td>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button
+                        type="button"
+                        class="btn btn--secondary btn--sm"
+                        data-edit-project
+                        data-id="{{id}}"
+                        data-title="{{title}}"
+                        data-slug="{{slug}}"
+                        data-tier="{{tier}}"
+                        data-domain="{{domain}}"
+                        data-tech-stack="{{techStackJoined}}"
+                        data-summary="{{summary}}"
+                        data-deliverables="{{deliverables}}"
+                        data-published="{{isPublished}}"
+                      >Edit</button>
+                      <button type="button" class="btn btn--danger btn--sm" data-delete-project data-id="{{id}}" data-title="{{title}}">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              {{else}}
+                <tr><td colspan="7">No academic projects yet.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- 3. RESEARCH ARTICLES -->
+    <section id="tab-research" class="admin-panel stack-lg" role="tabpanel" aria-labelledby="heading-research" hidden>
+      <div class="card__header-row">
+        <h2 id="heading-research">Research Articles</h2>
+        <button type="button" class="btn btn--primary btn--sm" data-open-modal="modal-create-research">+ New Article</button>
+      </div>
+
+      <article class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Authors</th>
+                <th>Published Date</th>
+                <th>External Links</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each research}}
+                <tr data-research-id="{{id}}">
+                  <td><strong>{{title}}</strong><br /><small>{{slug}}</small></td>
+                  <td><span class="badge badge--info">{{category}}</span></td>
+                  <td>{{authors}}</td>
+                  <td>{{publishedDateFormatted}}</td>
+                  <td>
+                    {{#each externalLinksList}}
+                      <div><a href="{{url}}" target="_blank" rel="noopener noreferrer">{{label}}</a></div>
+                    {{/each}}
+                  </td>
+                  <td>
+                    {{#if isPublished}}
+                      <span class="badge badge--success">Published</span>
+                    {{else}}
+                      <span class="badge badge--warning">Draft</span>
+                    {{/if}}
+                  </td>
+                  <td>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button
+                        type="button"
+                        class="btn btn--secondary btn--sm"
+                        data-edit-research
+                        data-id="{{id}}"
+                        data-title="{{title}}"
+                        data-slug="{{slug}}"
+                        data-category="{{category}}"
+                        data-authors="{{authors}}"
+                        data-abstract="{{abstract}}"
+                        data-published-date="{{publishedDateInput}}"
+                        data-external-links="{{externalLinksJson}}"
+                        data-published="{{isPublished}}"
+                      >Edit</button>
+                      <button type="button" class="btn btn--danger btn--sm" data-delete-research data-id="{{id}}" data-title="{{title}}">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              {{else}}
+                <tr><td colspan="7">No research articles yet.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4. ISLAMIC PROGRAMS -->
+    <section id="tab-islamic" class="admin-panel stack-lg" role="tabpanel" aria-labelledby="heading-islamic" hidden>
+      <div class="card__header-row">
+        <h2 id="heading-islamic">Islamic Teaching Programs</h2>
+        <button type="button" class="btn btn--primary btn--sm" data-open-modal="modal-create-islamic">+ New Program</button>
+      </div>
+
+      <article class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Region</th>
+                <th>Timezone Window</th>
+                <th>Age Group</th>
+                <th>Languages</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each programs}}
+                <tr data-program-id="{{id}}">
+                  <td><strong>{{title}}</strong><br /><small>{{slug}}</small></td>
+                  <td><span class="badge badge--info">{{region}}</span></td>
+                  <td>{{timezoneWindow}}</td>
+                  <td>{{ageGroup}}</td>
+                  <td>{{languagesJoined}}</td>
+                  <td>
+                    {{#if isPublished}}
+                      <span class="badge badge--success">Published</span>
+                    {{else}}
+                      <span class="badge badge--warning">Draft</span>
+                    {{/if}}
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn btn--secondary btn--sm"
+                      data-edit-program
+                      data-id="{{id}}"
+                      data-title="{{title}}"
+                      data-slug="{{slug}}"
+                      data-region="{{region}}"
+                      data-timezone-window="{{timezoneWindow}}"
+                      data-age-group="{{ageGroup}}"
+                      data-languages="{{languagesJoined}}"
+                      data-curriculum-summary="{{curriculumSummary}}"
+                      data-trial-cta-label="{{trialCtaLabel}}"
+                      data-published="{{isPublished}}"
+                    >Edit</button>
+                  </td>
+                </tr>
+              {{else}}
+                <tr><td colspan="7">No Islamic programs yet.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- 5. TUTORS -->
+    <section id="tab-tutors" class="admin-panel stack-lg" role="tabpanel" aria-labelledby="heading-tutors" hidden>
+      <div class="card__header-row">
+        <h2 id="heading-tutors">Tutor Accounts &amp; Profiles</h2>
+        <button type="button" class="btn btn--primary btn--sm" data-open-modal="modal-create-tutor">+ New Tutor</button>
+      </div>
+
+      <article class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Specialization</th>
+                <th>Languages</th>
+                <th>Timezone</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each tutors}}
+                <tr data-tutor-id="{{id}}">
+                  <td><strong>{{user.fullName}}</strong></td>
+                  <td>{{user.email}}</td>
+                  <td>{{specialization}}</td>
+                  <td>{{languagesJoined}}</td>
+                  <td>{{timezone}}</td>
+                  <td>
+                    {{#if isActive}}
+                      <span class="badge badge--success">Active</span>
+                    {{else}}
+                      <span class="badge badge--danger">Inactive</span>
+                    {{/if}}
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn btn--secondary btn--sm"
+                      data-toggle-tutor
+                      data-id="{{id}}"
+                      data-active="{{isActive}}"
+                    >
+                      {{#if isActive}}Deactivate{{else}}Activate{{/if}}
+                    </button>
+                  </td>
+                </tr>
+              {{else}}
+                <tr><td colspan="7">No tutors yet.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- 6. STUDENTS -->
+    <section id="tab-students" class="admin-panel stack-lg" role="tabpanel" aria-labelledby="heading-students" hidden>
+      <div class="card__header-row">
+        <h2 id="heading-students">Student Profiles</h2>
+        <button type="button" class="btn btn--primary btn--sm" data-open-modal="modal-create-student">+ New Student</button>
+      </div>
+
+      <article class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Country &amp; Region</th>
+                <th>Timezone</th>
+                <th>Program Track</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each students}}
+                <tr data-student-id="{{id}}">
+                  <td><strong>{{fullName}}</strong>{{#if email}}<br /><small>{{email}}</small>{{/if}}</td>
+                  <td>{{country}} ({{region}})</td>
+                  <td>{{timezone}}</td>
+                  <td>{{programTrack}}</td>
+                  <td>
+                    {{#if isActive}}
+                      <span class="badge badge--success">Active</span>
+                    {{else}}
+                      <span class="badge badge--danger">Inactive</span>
+                    {{/if}}
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn btn--secondary btn--sm"
+                      data-edit-student
+                      data-id="{{id}}"
+                      data-full-name="{{fullName}}"
+                      data-email="{{email}}"
+                      data-guardian-contact="{{guardianContact}}"
+                      data-country="{{country}}"
+                      data-region="{{region}}"
+                      data-timezone="{{timezone}}"
+                      data-program-track="{{programTrack}}"
+                      data-active="{{isActive}}"
+                    >Edit</button>
+                  </td>
+                </tr>
+              {{else}}
+                <tr><td colspan="6">No students yet.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- 7. CLASSES & SCHEDULES -->
+    <section id="tab-classes" class="admin-panel stack-lg" role="tabpanel" aria-labelledby="heading-classes" hidden>
+      <div class="card__header-row">
+        <h2 id="heading-classes">Classes &amp; Schedules</h2>
+        <button type="button" class="btn btn--primary btn--sm" data-open-modal="modal-create-class">+ New Class</button>
+      </div>
+
+      <article class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Tutor</th>
+                <th>Region</th>
+                <th>Students</th>
+                <th>Schedules</th>
+                <th>Meeting</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each classes}}
+                <tr data-class-id="{{id}}">
+                  <td><strong>{{title}}</strong><br /><small>{{subject}}</small></td>
+                  <td>{{tutorName}}</td>
+                  <td>{{region}}</td>
+                  <td>{{enrolledStudentsCount}}</td>
+                  <td>
+                    <div>{{schedulesCount}} slot(s)</div>
+                    {{#each schedulesFormatted}}
+                      <div><small>{{dayName}} {{startTimeUtc}} UTC ({{durationMinutes}}m)</small></div>
+                    {{/each}}
+                  </td>
+                  <td>
+                    <a href="{{meetingUrl}}" target="_blank" rel="noopener noreferrer">Join Link</a>
+                  </td>
+                  <td><span class="badge badge--info">{{status}}</span></td>
+                  <td>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn--secondary btn--sm" data-add-schedule data-class-id="{{id}}" data-class-title="{{title}}">+ Schedule</button>
+                      <button type="button" class="btn btn--danger btn--sm" data-delete-class data-id="{{id}}" data-title="{{title}}">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              {{else}}
+                <tr><td colspan="8">No classes yet.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- 8. MONITORING & ADHERENCE -->
+    <section id="tab-monitoring" class="admin-panel stack-lg" role="tabpanel" aria-labelledby="heading-monitoring" hidden>
+      <h2 id="heading-monitoring">Tutor Monitoring, Adherence &amp; Audit Log</h2>
+
+      <article class="card">
+        <h3>Filter Monitoring Feed</h3>
+        <form id="form-monitoring-filter" class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="mon-tutor-filter">Tutor</label>
+            <select id="mon-tutor-filter" name="tutorProfileId" class="form-control">
+              <option value="">All Tutors</option>
+              {{#each tutors}}
+                <option value="{{id}}">{{user.fullName}}</option>
+              {{/each}}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mon-status-filter">Attendance Status</label>
+            <select id="mon-status-filter" name="attendanceStatus" class="form-control">
+              <option value="">All Statuses</option>
+              {{#each enums.attendanceStatuses}}
+                <option value="{{value}}">{{label}}</option>
+              {{/each}}
+            </select>
+          </div>
+          <div>
+            <button type="submit" class="btn btn--secondary btn--sm">Apply Filters</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card">
+        <h3>Tutor Adherence Report</h3>
+        <div class="table-wrap">
+          <table id="adherence-table">
+            <thead>
+              <tr>
+                <th>Tutor</th>
+                <th>Weekly Slots</th>
+                <th>Total Notes</th>
+                <th>Completed</th>
+                <th>Adherence</th>
+                <th>Last Session</th>
+              </tr>
+            </thead>
+            <tbody id="monitoring-adherence-tbody">
+              {{#each monitoring.adherenceByTutor}}
+                <tr>
+                  <td><strong>{{tutorName}}</strong><br /><small>{{tutorEmail}}</small></td>
+                  <td>{{expectedWeeklySlots}}</td>
+                  <td>{{totalNotes}}</td>
+                  <td>{{completedCount}}</td>
+                  <td>
+                    <strong>{{adherenceRatePct}}%</strong>
+                    <div class="progress-bar" style="margin-top:4px;min-width:100px;">
+                      <div class="progress-fill" style="width:{{adherenceRatePct}}%;"></div>
+                    </div>
+                  </td>
+                  <td>{{lastSessionDateFormatted}}</td>
+                </tr>
+              {{else}}
+                <tr><td colspan="6">No adherence data available.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3>Cross-Tutor Session Notes</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Tutor</th>
+                <th>Session Date</th>
+                <th>Attendance</th>
+                <th>Topics Covered</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="monitoring-notes-tbody">
+              {{#each monitoring.sessionNotes}}
+                <tr>
+                  <td>{{classTitle}}</td>
+                  <td>{{tutorName}}</td>
+                  <td>{{sessionDateFormatted}}</td>
+                  <td><span class="badge {{attendanceBadgeClass}}">{{attendanceLabel}}</span></td>
+                  <td>{{topicsCovered}}</td>
+                  <td>{{notes}}</td>
+                </tr>
+              {{else}}
+                <tr><td colspan="6">No session notes yet.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3>Immutable Audit Log</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Entity</th>
+                <th>Summary</th>
+              </tr>
+            </thead>
+            <tbody id="monitoring-audit-tbody">
+              {{#each monitoring.auditLogs}}
+                <tr>
+                  <td>{{createdAtFormatted}}</td>
+                  <td>{{actorEmail}} ({{actorRole}})</td>
+                  <td><code>{{action}}</code></td>
+                  <td>{{entityType}}</td>
+                  <td>{{summary}}</td>
+                </tr>
+              {{else}}
+                <tr><td colspan="5">No audit events recorded yet.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- 9. INQUIRIES -->
+    <section id="tab-inquiries" class="admin-panel stack-lg" role="tabpanel" aria-labelledby="heading-inquiries" hidden>
+      <div class="card__header-row">
+        <h2 id="heading-inquiries">Contact Inquiries</h2>
+        <div>
+          <label class="sr-only" for="inquiry-status-filter">Filter by status</label>
+          <select id="inquiry-status-filter" class="form-control">
+            <option value="">All Statuses</option>
+            <option value="NEW">New</option>
+            <option value="CONTACTED">Contacted</option>
+            <option value="ARCHIVED">Archived</option>
+          </select>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Service</th>
+                <th>Region</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Triage</th>
+              </tr>
+            </thead>
+            <tbody id="inquiries-tbody">
+              {{#each inquiries}}
+                <tr data-inquiry-id="{{id}}" data-status="{{status}}">
+                  <td>
+                    <strong>{{fullName}}</strong><br />
+                    <small>{{phone}}</small>
+                  </td>
+                  <td><span class="badge badge--info">{{serviceLine}}</span></td>
+                  <td>{{region}}</td>
+                  <td>{{message}}</td>
+                  <td><span class="badge {{statusBadgeClass}}">{{status}}</span></td>
+                  <td>{{createdAtFormatted}}</td>
+                  <td>
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                      <select name="status" class="form-control" data-inquiry-select="{{id}}" aria-label="Status for {{fullName}}">
+                        <option value="NEW" {{#if (eq status "NEW")}}selected{{/if}}>NEW</option>
+                        <option value="CONTACTED" {{#if (eq status "CONTACTED")}}selected{{/if}}>CONTACTED</option>
+                        <option value="ARCHIVED" {{#if (eq status "ARCHIVED")}}selected{{/if}}>ARCHIVED</option>
+                      </select>
+                      <button type="button" class="btn btn--secondary btn--sm" data-triage-save="{{id}}">Save</button>
+                    </div>
+                  </td>
+                </tr>
+              {{else}}
+                <tr><td colspan="7">No contact inquiries yet.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </div>
+</section>
+
+<!-- MODALS -->
+<!-- Project Create/Edit Modal -->
+<div id="modal-create-project" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-project-title">
+    <div class="card__header-row">
+      <h2 id="modal-project-title">Academic Project</h2>
+      <button type="button" class="btn btn--secondary btn--sm" data-close-modal="modal-create-project">Close</button>
+    </div>
+    <form id="form-project" class="form-stack">
+      <input type="hidden" name="id" />
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="proj-title">Title *</label>
+          <input id="proj-title" name="title" class="form-control" required minlength="2" maxlength="200" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="proj-slug">Slug *</label>
+          <input id="proj-slug" name="slug" class="form-control" required minlength="2" maxlength="120" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="proj-tier">Tier *</label>
+          <select id="proj-tier" name="tier" class="form-control" required>
+            <option value="SEMESTER_PROJECT">SEMESTER_PROJECT</option>
+            <option value="FYP">FYP</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="proj-domain">Domain *</label>
+          <input id="proj-domain" name="domain" class="form-control" required minlength="2" maxlength="120" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="proj-tech">Tech Stack (comma-separated) *</label>
+        <input id="proj-tech" name="techStack" class="form-control" required placeholder="TypeScript, NestJS, PostgreSQL" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="proj-summary">Summary *</label>
+        <textarea id="proj-summary" name="summary" class="form-control" rows="3" required minlength="10" maxlength="2000"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="proj-deliverables">Deliverables *</label>
+        <textarea id="proj-deliverables" name="deliverables" class="form-control" rows="2" required minlength="10" maxlength="2000"></textarea>
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" name="isPublished" checked /> Published</label>
+      </div>
+      <div class="modal-card__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-create-project">Cancel</button>
+        <button type="submit" class="btn btn--primary">Save Project</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Research Create/Edit Modal -->
+<div id="modal-create-research" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-research-title">
+    <div class="card__header-row">
+      <h2 id="modal-research-title">Research Article</h2>
+      <button type="button" class="btn btn--secondary btn--sm" data-close-modal="modal-create-research">Close</button>
+    </div>
+    <form id="form-research" class="form-stack">
+      <input type="hidden" name="id" />
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="res-title">Title *</label>
+          <input id="res-title" name="title" class="form-control" required minlength="2" maxlength="300" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="res-slug">Slug *</label>
+          <input id="res-slug" name="slug" class="form-control" required minlength="2" maxlength="120" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="res-category">Category *</label>
+          <input id="res-category" name="category" class="form-control" required minlength="2" maxlength="120" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="res-date">Published Date *</label>
+          <input id="res-date" name="publishedDate" type="date" class="form-control" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="res-authors">Authors *</label>
+        <input id="res-authors" name="authors" class="form-control" required minlength="2" maxlength="500" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="res-abstract">Abstract *</label>
+        <textarea id="res-abstract" name="abstract" class="form-control" rows="3" required minlength="10" maxlength="3000"></textarea>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="res-link-label">Primary Link Label *</label>
+          <input id="res-link-label" name="linkLabel" class="form-control" required placeholder="Read Paper" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="res-link-url">Primary Link URL *</label>
+          <input id="res-link-url" name="linkUrl" type="url" class="form-control" required placeholder="https://doi.org/..." />
+        </div>
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" name="isPublished" checked /> Published</label>
+      </div>
+      <div class="modal-card__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-create-research">Cancel</button>
+        <button type="submit" class="btn btn--primary">Save Article</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Islamic Program Create/Edit Modal -->
+<div id="modal-create-islamic" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-islamic-title">
+    <div class="card__header-row">
+      <h2 id="modal-islamic-title">Islamic Teaching Program</h2>
+      <button type="button" class="btn btn--secondary btn--sm" data-close-modal="modal-create-islamic">Close</button>
+    </div>
+    <form id="form-islamic" class="form-stack">
+      <input type="hidden" name="id" />
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="isl-title">Title *</label>
+          <input id="isl-title" name="title" class="form-control" required minlength="2" maxlength="200" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="isl-slug">Slug *</label>
+          <input id="isl-slug" name="slug" class="form-control" required minlength="2" maxlength="120" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="isl-region">Region *</label>
+          <select id="isl-region" name="region" class="form-control" required>
+            <option value="EUROPE">EUROPE</option>
+            <option value="ASIA">ASIA</option>
+            <option value="GULF">GULF</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="isl-tz">Timezone Window *</label>
+          <input id="isl-tz" name="timezoneWindow" class="form-control" required placeholder="17:00 - 21:00 GMT/CET" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="isl-age">Age Group *</label>
+          <input id="isl-age" name="ageGroup" class="form-control" required placeholder="Ages 6 - 16" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="isl-langs">Languages (comma-separated) *</label>
+          <input id="isl-langs" name="languages" class="form-control" required placeholder="English, Arabic, Urdu" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="isl-summary">Curriculum Summary *</label>
+        <textarea id="isl-summary" name="curriculumSummary" class="form-control" rows="3" required minlength="10" maxlength="3000"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="isl-cta">Trial CTA Label</label>
+        <input id="isl-cta" name="trialCtaLabel" class="form-control" value="Book Free Trial" maxlength="100" />
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" name="isPublished" checked /> Published</label>
+      </div>
+      <div class="modal-card__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-create-islamic">Cancel</button>
+        <button type="submit" class="btn btn--primary">Save Program</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tutor Create Modal -->
+<div id="modal-create-tutor" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-tutor-title">
+    <div class="card__header-row">
+      <h2 id="modal-tutor-title">New Tutor Account</h2>
+      <button type="button" class="btn btn--secondary btn--sm" data-close-modal="modal-create-tutor">Close</button>
+    </div>
+    <form id="form-tutor" class="form-stack">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="tut-name">Full Name *</label>
+          <input id="tut-name" name="fullName" class="form-control" required minlength="2" maxlength="120" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tut-email">Email *</label>
+          <input id="tut-email" name="email" type="email" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tut-password">Password (min 8 chars) *</label>
+          <input id="tut-password" name="password" type="password" class="form-control" required minlength="8" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tut-tz">Timezone *</label>
+          <input id="tut-tz" name="timezone" class="form-control" required placeholder="Asia/Karachi" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="tut-spec">Specialization *</label>
+        <input id="tut-spec" name="specialization" class="form-control" required minlength="2" maxlength="200" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="tut-langs">Languages (comma-separated) *</label>
+        <input id="tut-langs" name="languages" class="form-control" required placeholder="English, Arabic, Urdu" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="tut-bio">Bio *</label>
+        <textarea id="tut-bio" name="bio" class="form-control" rows="2" required minlength="2" maxlength="2000"></textarea>
+      </div>
+      <div class="modal-card__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-create-tutor">Cancel</button>
+        <button type="submit" class="btn btn--primary">Create Tutor</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Student Create/Edit Modal -->
+<div id="modal-create-student" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-student-title">
+    <div class="card__header-row">
+      <h2 id="modal-student-title">Student Profile</h2>
+      <button type="button" class="btn btn--secondary btn--sm" data-close-modal="modal-create-student">Close</button>
+    </div>
+    <form id="form-student" class="form-stack">
+      <input type="hidden" name="id" />
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="stu-name">Full Name *</label>
+          <input id="stu-name" name="fullName" class="form-control" required minlength="2" maxlength="120" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="stu-email">Email</label>
+          <input id="stu-email" name="email" type="email" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="stu-guardian">Guardian Contact</label>
+          <input id="stu-guardian" name="guardianContact" class="form-control" maxlength="50" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="stu-country">Country *</label>
+          <input id="stu-country" name="country" class="form-control" required minlength="2" maxlength="80" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="stu-region">Region *</label>
+          <select id="stu-region" name="region" class="form-control" required>
+            <option value="EUROPE">EUROPE</option>
+            <option value="ASIA">ASIA</option>
+            <option value="GULF">GULF</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="stu-tz">Timezone *</label>
+          <input id="stu-tz" name="timezone" class="form-control" required placeholder="Europe/London" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="stu-track">Program Track *</label>
+        <input id="stu-track" name="programTrack" class="form-control" required minlength="2" maxlength="200" />
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" name="isActive" checked /> Active</label>
+      </div>
+      <div class="modal-card__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-create-student">Cancel</button>
+        <button type="submit" class="btn btn--primary">Save Student</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Class Create Modal -->
+<div id="modal-create-class" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-class-title">
+    <div class="card__header-row">
+      <h2 id="modal-class-title">New Tuition Class</h2>
+      <button type="button" class="btn btn--secondary btn--sm" data-close-modal="modal-create-class">Close</button>
+    </div>
+    <form id="form-class" class="form-stack">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="cls-title">Title *</label>
+          <input id="cls-title" name="title" class="form-control" required minlength="2" maxlength="200" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cls-subject">Subject *</label>
+          <input id="cls-subject" name="subject" class="form-control" required minlength="2" maxlength="200" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cls-region">Region *</label>
+          <select id="cls-region" name="region" class="form-control" required>
+            <option value="EUROPE">EUROPE</option>
+            <option value="ASIA">ASIA</option>
+            <option value="GULF">GULF</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cls-tutor">Tutor *</label>
+          <select id="cls-tutor" name="tutorProfileId" class="form-control" required>
+            {{#each tutors}}
+              <option value="{{id}}">{{user.fullName}} ({{specialization}})</option>
+            {{/each}}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="cls-meeting">Meeting URL *</label>
+        <input id="cls-meeting" name="meetingUrl" type="url" class="form-control" required placeholder="https://meet.google.com/..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="cls-students">Enroll Students (hold Ctrl/Cmd for multiple)</label>
+        <select id="cls-students" name="studentIds" class="form-control" multiple size="4">
+          {{#each students}}
+            <option value="{{id}}">{{fullName}} ({{region}})</option>
+          {{/each}}
+        </select>
+      </div>
+      <div class="modal-card__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-create-class">Cancel</button>
+        <button type="submit" class="btn btn--primary">Create Class</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Schedule Modal -->
+<div id="modal-create-schedule" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-schedule-title">
+    <div class="card__header-row">
+      <h2 id="modal-schedule-title">Add Class Schedule</h2>
+      <button type="button" class="btn btn--secondary btn--sm" data-close-modal="modal-create-schedule">Close</button>
+    </div>
+    <form id="form-schedule" class="form-stack">
+      <input type="hidden" name="classId" />
+      <p id="schedule-class-label"></p>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="sch-day">Day of Week *</label>
+          <select id="sch-day" name="dayOfWeek" class="form-control" required>
+            {{#each enums.daysOfWeek}}
+              <option value="{{value}}">{{label}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sch-time">Start Time UTC (HH:mm) *</label>
+          <input id="sch-time" name="startTimeUtc" class="form-control" required pattern="^([01]\d|2[0-3]):[0-5]\d$" placeholder="18:00" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sch-dur">Duration (minutes) *</label>
+          <input id="sch-dur" name="durationMinutes" type="number" class="form-control" required min="15" max="240" value="60" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sch-effective">Effective From *</label>
+          <input id="sch-effective" name="effectiveFrom" type="date" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sch-ttz">Tutor Timezone *</label>
+          <input id="sch-ttz" name="tutorTimezone" class="form-control" required placeholder="Asia/Karachi" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sch-stz">Student Timezone *</label>
+          <input id="sch-stz" name="studentTimezone" class="form-control" required placeholder="Europe/London" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" name="isRecurring" checked /> Recurring Weekly</label>
+      </div>
+      <div class="modal-card__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-create-schedule">Cancel</button>
+        <button type="submit" class="btn btn--primary">Add Schedule</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="admin-toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
+<script src="/js/admin.js" defer></script>

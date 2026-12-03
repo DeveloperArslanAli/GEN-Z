@@ -1,0 +1,13 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testMatch": ["<rootDir>/e2e-suite/**/*.suite.ts"],
+  "transform": {
+    "^.+\\.(t|j)s$": ["ts-jest", { "tsconfig": "<rootDir>/tsconfig.e2e-suite.json" }]
+  },
+  "globalSetup": "<rootDir>/e2e-suite/helpers/global-setup.ts",
+  "globalTeardown": "<rootDir>/e2e-suite/helpers/global-teardown.ts",
+  "testTimeout": 30000,
+  "maxWorkers": 1
+}

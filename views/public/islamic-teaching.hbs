@@ -1,0 +1,102 @@
+<section class="page-header page-header--editorial">
+  <div class="container">
+    <span class="hero__eyebrow">GenZ Innovators &middot; Europe &bull; Asia &bull; Gulf</span>
+    <h1>International Online Islamic Teaching</h1>
+    <p class="page-header__lead">
+      Structured Quran, Tajweed, Hifz, Arabic, and Islamic Studies tracks delivered live online by vetted tutors aligned with European, Asian, and Gulf timezones.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="tablist" role="tablist" aria-label="Islamic teaching regions">
+      <button
+        type="button"
+        role="tab"
+        id="tab-EUROPE"
+        class="tab {{#if isEuropeActive}}tab--active{{/if}}"
+        aria-controls="panel-EUROPE"
+        aria-selected="{{#if isEuropeActive}}true{{else}}false{{/if}}"
+        tabindex="{{#if isEuropeActive}}0{{else}}-1{{/if}}"
+        data-region-tab="EUROPE"
+      >
+        Europe (EUROPE)
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-ASIA"
+        class="tab {{#if isAsiaActive}}tab--active{{/if}}"
+        aria-controls="panel-ASIA"
+        aria-selected="{{#if isAsiaActive}}true{{else}}false{{/if}}"
+        tabindex="{{#if isAsiaActive}}0{{else}}-1{{/if}}"
+        data-region-tab="ASIA"
+      >
+        Asia-Pacific (ASIA)
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-GULF"
+        class="tab {{#if isGulfActive}}tab--active{{/if}}"
+        aria-controls="panel-GULF"
+        aria-selected="{{#if isGulfActive}}true{{else}}false{{/if}}"
+        tabindex="{{#if isGulfActive}}0{{else}}-1{{/if}}"
+        data-region-tab="GULF"
+      >
+        Gulf GCC (GULF)
+      </button>
+    </div>
+
+    {{#each regionPanels}}
+      <section
+        id="panel-{{region}}"
+        role="tabpanel"
+        aria-labelledby="tab-{{region}}"
+        data-region-panel="{{region}}"
+        {{#unless isActive}}hidden{{/unless}}
+      >
+        {{#if programs.length}}
+          <div class="grid grid--2">
+            {{#each programs}}
+              <article class="card card--flex">
+                <div class="card__meta">
+                  <span class="badge badge--info">{{region}}</span>
+                  <span>{{timezoneWindow}}</span>
+                </div>
+                <h2>{{title}}</h2>
+                <p>{{curriculumSummary}}</p>
+                <ul class="detail-list">
+                  <li><strong>Age Group:</strong> {{ageGroup}}</li>
+                  <li><strong>Timezone Window:</strong> {{timezoneWindow}}</li>
+                </ul>
+                <ul class="tech-stack" aria-label="Instruction languages">
+                  {{#each languages}}
+                    <li class="badge">{{this}}</li>
+                  {{/each}}
+                </ul>
+                <div class="card__actions">
+                  <a
+                    class="btn btn--primary"
+                    href="/contact?serviceLine=ISLAMIC_TEACHING&amp;region={{urlEncode region}}&amp;referenceTitle={{urlEncode title}}"
+                  >
+                    {{trialCtaLabel}}
+                  </a>
+                </div>
+              </article>
+            {{/each}}
+          </div>
+        {{else}}
+          <div class="empty-state">
+            <h2>{{emptyHeading}}</h2>
+            <p>{{emptyBody}}</p>
+            <a class="btn btn--primary" href="/contact?serviceLine=ISLAMIC_TEACHING&amp;region={{urlEncode region}}">Request Custom Trial</a>
+          </div>
+        {{/if}}
+      </section>
+    {{/each}}
+  </div>
+</section>
+
+<script src="/js/storytelling.js" defer></script>

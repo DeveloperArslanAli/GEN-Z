@@ -1,0 +1,479 @@
+<section class="page-header">
+  <div class="container cta-band">
+    <div class="cta-band__copy">
+      <h1>Tutor Tuition Portal</h1>
+      <p class="page-header__lead">
+        {{#if tutorProfile}}
+          Signed in as {{currentUser.fullName}} ({{tutorProfile.specialization}} &middot; Timezone: {{tutorProfile.timezone}}).
+        {{else}}
+          Administrator read-only inspection view across active tutors, assigned classes, schedules, and session notes.
+        {{/if}}
+      </p>
+    </div>
+    {{#if canAuthorNotes}}
+      <div class="cta-band__actions">
+        <button type="button" id="new-session-note-btn" class="btn btn--primary">+ New Session Note</button>
+      </div>
+    {{/if}}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container stack-lg">
+    {{#if isAdminInspector}}
+      <div class="alert alert--info" role="status">
+        <span>Admin inspection mode is active. You can inspect tutor classes, schedules, student rosters, and session notes, while session note authoring remains restricted to the assigned tutor.</span>
+      </div>
+
+      <form method="get" action="/tutor" class="filter-bar">
+        <div class="filter-bar__row">
+          <div class="form-group filter-bar__search">
+            <label class="form-label" for="admin-tutor-filter">Inspect Specific Tutor</label>
+            <select id="admin-tutor-filter" name="tutorProfileId" class="form-control">
+              <option value="">All Active Tutors</option>
+              {{#each tutors}}
+                <option value="{{id}}" {{#if selected}}selected{{/if}}>{{fullName}} &mdash; {{specialization}}</option>
+              {{/each}}
+            </select>
+          </div>
+          <button type="submit" class="btn btn--secondary">Apply Filter</button>
+        </div>
+      </form>
+    {{/if}}
+
+    <div class="grid grid--3">
+      <div class="stat-card">
+        <div class="stat-card__value">{{stats.assignedClassesCount}}</div>
+        <p class="stat-card__label">Assigned Classes</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__value">{{stats.weeklySlotsCount}}</div>
+        <p class="stat-card__label">Weekly Schedule Slots</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__value">{{stats.enrolledStudentsCount}}</div>
+        <p class="stat-card__label">Enrolled Students</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--subtle">
+  <div class="container">
+    <div class="tablist" role="tablist" aria-label="Tutor tuition workspace">
+      <button
+        type="button"
+        role="tab"
+        id="tab-classes"
+        class="tab tab--active"
+        aria-controls="panel-classes"
+        aria-selected="true"
+        tabindex="0"
+        data-tutor-tab="classes"
+      >
+        Assigned Classes
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-schedules"
+        class="tab"
+        aria-controls="panel-schedules"
+        aria-selected="false"
+        tabindex="-1"
+        data-tutor-tab="schedules"
+      >
+        Weekly Schedule
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-notes"
+        class="tab"
+        aria-controls="panel-notes"
+        aria-selected="false"
+        tabindex="-1"
+        data-tutor-tab="notes"
+      >
+        Session Notes
+      </button>
+    </div>
+
+    <section
+      id="panel-classes"
+      role="tabpanel"
+      aria-labelledby="tab-classes"
+      data-tutor-panel="classes"
+      class="stack-md"
+    >
+      <div class="section-header">
+        <h2>Assigned Classes</h2>
+        <p>Review your assigned tuition classes, open online meeting links, and inspect enrolled students.</p>
+      </div>
+
+      {{#if classes.length}}
+        <div class="grid grid--2">
+          {{#each classes}}
+            <article class="card card--flex stack-sm" data-class-id="{{id}}">
+              <div class="card__meta">
+                <span class="badge {{statusBadgeClass}}">{{status}}</span>
+                <span class="badge badge--info">{{region}}</span>
+                <span>{{subject}}</span>
+              </div>
+              <h3>{{title}}</h3>
+              <ul class="detail-list">
+                <li><strong>Tutor:</strong> {{tutorName}} ({{tutorTimezone}})</li>
+                <li><strong>Enrolled Students:</strong> {{enrolledStudentsCount}}</li>
+                <li><strong>Weekly Slots:</strong> {{schedulesCount}}</li>
+                {{#each schedules}}
+                  <li><strong>Schedule:</strong> {{dayName}} &middot; {{startTimeUtc}} UTC ({{durationMinutes}} min)</li>
+                {{/each}}
+              </ul>
+              <div class="card__actions">
+                {{#if meetingUrl}}
+                  <a
+                    class="btn btn--primary"
+                    href="{{meetingUrl}}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >Join Online Meeting</a>
+                {{else}}
+                  <span class="badge badge--warning">Meeting link unavailable</span>
+                {{/if}}
+                <button
+                  type="button"
+                  class="btn btn--secondary"
+                  data-load-students="{{id}}"
+                  aria-expanded="false"
+                  aria-controls="students-container-{{id}}"
+                >
+                  Enrolled Students ({{enrolledStudentsCount}})
+                </button>
+              </div>
+              <div id="students-container-{{id}}" class="stack-sm" hidden></div>
+            </article>
+          {{/each}}
+        </div>
+      {{else}}
+        <div class="empty-state">
+          <h3>No Assigned Classes</h3>
+          <p>No tuition classes are currently assigned to this profile.</p>
+        </div>
+      {{/if}}
+    </section>
+
+    <section
+      id="panel-schedules"
+      role="tabpanel"
+      aria-labelledby="tab-schedules"
+      data-tutor-panel="schedules"
+      class="stack-md"
+      hidden
+    >
+      <div class="section-header">
+        <h2>Weekly Schedule</h2>
+        <p>Weekly recurring class slots aligned across tutor and student timezones.</p>
+      </div>
+
+      {{#if upcomingSchedules.length}}
+        <div class="grid grid--2">
+          {{#each upcomingSchedules}}
+            <article class="card card--flex stack-sm">
+              <div class="card__meta">
+                <span class="badge badge--info">{{dayName}}</span>
+                <span>{{startTimeUtc}} UTC &middot; {{durationMinutes}} min</span>
+              </div>
+              <h3>{{tuitionClass.title}}</h3>
+              <ul class="detail-list">
+                <li><strong>Subject:</strong> {{tuitionClass.subject}}</li>
+                <li><strong>Region:</strong> {{tuitionClass.region}}</li>
+                <li><strong>Tutor Timezone:</strong> {{tutorTimezone}}</li>
+                <li><strong>Student Timezone:</strong> {{studentTimezone}}</li>
+              </ul>
+            </article>
+          {{/each}}
+        </div>
+      {{else}}
+        <div class="empty-state">
+          <h3>No Weekly Schedules</h3>
+          <p>No weekly schedule slots are currently configured for this profile.</p>
+        </div>
+      {{/if}}
+    </section>
+
+    <section
+      id="panel-notes"
+      role="tabpanel"
+      aria-labelledby="tab-notes"
+      data-tutor-panel="notes"
+      class="stack-lg"
+      hidden
+    >
+      <div class="cta-band">
+        <div class="cta-band__copy">
+          <h2>Session Notes</h2>
+          <p>Log session attendance, covered topics, homework, and teaching observations for assigned classes.</p>
+        </div>
+        <span id="session-notes-count-badge" class="badge badge--info">{{stats.sessionNotesCount}} Total Notes</span>
+      </div>
+
+      {{#if canAuthorNotes}}
+        <section class="card stack-md" aria-labelledby="create-note-heading">
+          <h3 id="create-note-heading">Create Session Note</h3>
+
+          <div id="note-error-banner" class="alert alert--error" role="alert" hidden>
+            <span id="note-error-text"></span>
+          </div>
+
+          <div id="note-success-banner" class="alert alert--success" role="status" hidden>
+            <span id="note-success-text"></span>
+          </div>
+
+          <form
+            id="session-note-create-form"
+            class="form-stack"
+            method="post"
+            action="/api/tutor/session-notes"
+            novalidate
+          >
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="note-tuitionClassId">Assigned Class <span aria-hidden="true">*</span></label>
+                <select
+                  id="note-tuitionClassId"
+                  name="tuitionClassId"
+                  class="form-control"
+                  required
+                  aria-describedby="note-tuitionClassId-error"
+                >
+                  <option value="">Select a class</option>
+                  {{#each classes}}
+                    <option value="{{id}}">{{title}} ({{region}})</option>
+                  {{/each}}
+                </select>
+                <p class="field-error" id="note-tuitionClassId-error" role="alert" hidden></p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="note-sessionDate">Session Date <span aria-hidden="true">*</span></label>
+                <input
+                  id="note-sessionDate"
+                  name="sessionDate"
+                  type="date"
+                  class="form-control"
+                  value="{{defaultSessionDate}}"
+                  required
+                  aria-describedby="note-sessionDate-error"
+                >
+                <p class="field-error" id="note-sessionDate-error" role="alert" hidden></p>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="note-attendanceStatus">Attendance Status <span aria-hidden="true">*</span></label>
+                <select
+                  id="note-attendanceStatus"
+                  name="attendanceStatus"
+                  class="form-control"
+                  required
+                  aria-describedby="note-attendanceStatus-error"
+                >
+                  {{#each attendanceStatuses}}
+                    <option value="{{value}}">{{label}}</option>
+                  {{/each}}
+                </select>
+                <p class="field-error" id="note-attendanceStatus-error" role="alert" hidden></p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="note-topicsCovered">Topics Covered <span aria-hidden="true">*</span></label>
+                <input
+                  id="note-topicsCovered"
+                  name="topicsCovered"
+                  type="text"
+                  class="form-control"
+                  placeholder="e.g., Madd rules and Surah Al-Mulk verses 1-15"
+                  required
+                  minlength="2"
+                  maxlength="500"
+                  aria-describedby="note-topicsCovered-error"
+                >
+                <p class="field-error" id="note-topicsCovered-error" role="alert" hidden></p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="note-homework">Homework (Optional)</label>
+              <input
+                id="note-homework"
+                name="homework"
+                type="text"
+                class="form-control"
+                placeholder="Optional practice assignment for next session"
+                maxlength="1000"
+                aria-describedby="note-homework-error"
+              >
+              <p class="field-error" id="note-homework-error" role="alert" hidden></p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="note-notes">Session Notes <span aria-hidden="true">*</span></label>
+              <textarea
+                id="note-notes"
+                name="notes"
+                class="form-control"
+                rows="3"
+                placeholder="Document student fluency, revision progress, and next steps."
+                required
+                minlength="2"
+                maxlength="2000"
+                aria-describedby="note-notes-error"
+              ></textarea>
+              <p class="field-error" id="note-notes-error" role="alert" hidden></p>
+            </div>
+
+            <div>
+              <button type="submit" id="note-submit-btn" class="btn btn--primary">Save Session Note</button>
+            </div>
+          </form>
+        </section>
+      {{else}}
+        <div class="alert alert--info" role="status">
+          <span>Session note creation and editing are restricted to the assigned tutor profile.</span>
+        </div>
+      {{/if}}
+
+      <div class="filter-bar">
+        <div class="filter-bar__row">
+          <div class="form-group filter-bar__search">
+            <label class="form-label" for="notes-class-filter">Filter Session Notes by Class</label>
+            <select id="notes-class-filter" class="form-control" data-selected-tutor="{{selectedTutorProfileId}}">
+              <option value="">All Assigned Classes</option>
+              {{#each classes}}
+                <option value="{{id}}">{{title}} ({{region}})</option>
+              {{/each}}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="session-notes-list" class="grid grid--2">
+        {{#each sessionNotes}}
+          <article class="card card--flex stack-sm" data-note-id="{{id}}" data-class-id="{{tuitionClassId}}">
+            <div class="card__meta">
+              <span class="badge {{attendanceBadgeClass}}">{{attendanceLabel}}</span>
+              <span>{{sessionDateFormatted}}</span>
+            </div>
+            <h3>{{classTitle}}</h3>
+            <ul class="detail-list">
+              <li><strong>Topics Covered:</strong> {{topicsCovered}}</li>
+              {{#if homework}}
+                <li><strong>Homework:</strong> {{homework}}</li>
+              {{/if}}
+              <li><strong>Notes:</strong> {{notes}}</li>
+              {{#if ../isAdminInspector}}
+                <li><strong>Tutor:</strong> {{tutorName}}</li>
+              {{/if}}
+            </ul>
+            {{#if canEdit}}
+              <div class="card__actions">
+                <button
+                  type="button"
+                  class="btn btn--secondary"
+                  data-edit-note-id="{{id}}"
+                  data-note-date="{{sessionDateInput}}"
+                  data-note-status="{{attendanceStatus}}"
+                  data-note-topics="{{topicsCovered}}"
+                  data-note-homework="{{homework}}"
+                  data-note-notes="{{notes}}"
+                >
+                  Edit Note
+                </button>
+              </div>
+            {{/if}}
+          </article>
+        {{/each}}
+      </div>
+
+      <div id="session-notes-empty" class="empty-state" {{#if sessionNotes.length}}hidden{{/if}}>
+        <h3>No Session Notes Found</h3>
+        <p>No session notes match the current filter.</p>
+      </div>
+    </section>
+
+    <dialog id="edit-note-dialog" aria-labelledby="edit-note-dialog-title">
+      <form id="session-note-edit-form" class="form-stack" method="dialog" novalidate>
+        <h3 id="edit-note-dialog-title">Edit Session Note</h3>
+
+        <div id="edit-note-error-banner" class="alert alert--error" role="alert" hidden>
+          <span id="edit-note-error-text"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-note-date">Session Date <span aria-hidden="true">*</span></label>
+          <input
+            id="edit-note-date"
+            name="editSessionDate"
+            type="date"
+            class="form-control"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-note-status">Attendance Status <span aria-hidden="true">*</span></label>
+          <select id="edit-note-status" name="editAttendanceStatus" class="form-control" required>
+            {{#each attendanceStatuses}}
+              <option value="{{value}}">{{label}}</option>
+            {{/each}}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-note-topics">Topics Covered <span aria-hidden="true">*</span></label>
+          <input
+            id="edit-note-topics"
+            name="editTopicsCovered"
+            type="text"
+            class="form-control"
+            required
+            minlength="2"
+            maxlength="500"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-note-homework">Homework (Optional)</label>
+          <input
+            id="edit-note-homework"
+            name="editHomework"
+            type="text"
+            class="form-control"
+            maxlength="1000"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-note-notes">Session Notes <span aria-hidden="true">*</span></label>
+          <textarea
+            id="edit-note-notes"
+            name="editNotes"
+            class="form-control"
+            rows="3"
+            required
+            minlength="2"
+            maxlength="2000"
+          ></textarea>
+        </div>
+
+        <div class="cta-band__actions">
+          <button type="submit" id="edit-note-submit-btn" class="btn btn--primary">Save Changes</button>
+          <button type="button" id="edit-note-cancel-btn" class="btn btn--secondary">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+</section>
+
+<script src="/js/tutor.js" defer></script>

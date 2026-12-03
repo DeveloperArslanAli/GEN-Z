@@ -1,0 +1,126 @@
+<section class="page-header page-header--editorial">
+  <div class="container">
+    <span class="hero__eyebrow">GenZ Innovators &middot; Semester &amp; FYP Engineering</span>
+    <h1>Academic Help Showcase</h1>
+    <p class="page-header__lead">
+      Inspect completed Semester Projects and Final Year Projects (FYPs) built with clean engineering architecture, documented deliverables, local screenshots, and playable demo videos.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <form class="filter-bar" method="GET" action="/projects" aria-label="Filter academic projects">
+      <div class="filter-bar__row">
+        <div class="filter-bar__search">
+          <label class="sr-only" for="projects-q">Search academic projects</label>
+          <input
+            type="search"
+            id="projects-q"
+            name="q"
+            class="form-control"
+            value="{{searchQuery}}"
+            placeholder="Search by title, tech stack, domain, or deliverable..."
+          >
+        </div>
+        {{#if selectedTier}}
+          <input type="hidden" name="tier" value="{{selectedTier}}">
+        {{/if}}
+        <button type="submit" class="btn btn--primary">Search</button>
+        {{#if hasFilters}}
+          <a class="btn btn--secondary" href="/projects">Reset</a>
+        {{/if}}
+      </div>
+
+      <div class="filter-chips" aria-label="Filter by project tier">
+        <a
+          class="chip {{#if isAllTier}}chip--active{{/if}}"
+          href="/projects{{#if searchQuery}}?q={{urlEncode searchQuery}}{{/if}}"
+        >
+          All Projects
+        </a>
+        <a
+          class="chip {{#if isSemesterTier}}chip--active{{/if}}"
+          href="/projects?tier=SEMESTER_PROJECT{{#if searchQuery}}&amp;q={{urlEncode searchQuery}}{{/if}}"
+        >
+          Semester Projects
+        </a>
+        <a
+          class="chip {{#if isFypTier}}chip--active{{/if}}"
+          href="/projects?tier=FYP{{#if searchQuery}}&amp;q={{urlEncode searchQuery}}{{/if}}"
+        >
+          Final Year Projects (FYP)
+        </a>
+      </div>
+    </form>
+
+    {{#if isEmpty}}
+      <div class="empty-state">
+        <h2>No Matching Academic Projects</h2>
+        <p>No published projects matched your selected tier or search keyword.</p>
+        <a class="btn btn--primary" href="/projects">Reset Filters</a>
+      </div>
+    {{else}}
+      <div class="grid grid--2">
+        {{#each projects}}
+          <article class="card card--flex">
+            <div class="card__meta">
+              <span class="badge badge--info">{{tier}}</span>
+              <span class="badge">{{domain}}</span>
+            </div>
+
+            <h2>{{title}}</h2>
+            <p>{{summary}}</p>
+
+            <ul class="tech-stack" aria-label="Technology stack">
+              {{#each techStack}}
+                <li class="badge">{{this}}</li>
+              {{/each}}
+            </ul>
+
+            <ul class="detail-list">
+              <li><strong>Deliverables:</strong> {{deliverables}}</li>
+            </ul>
+
+            {{#if hasMedia}}
+              <div class="media-grid">
+                {{#each images}}
+                  <figure class="media-frame">
+                    <img
+                      src="{{publicUrl}}"
+                      alt="{{#if caption}}{{caption}}{{else}}{{../title}}{{/if}}"
+                    >
+                    {{#if caption}}
+                      <figcaption class="media-frame__caption">{{caption}}</figcaption>
+                    {{/if}}
+                  </figure>
+                {{/each}}
+
+                {{#each videos}}
+                  <figure class="media-frame">
+                    <video controls preload="metadata" width="100%">
+                      <source src="{{publicUrl}}" type="{{mimeType}}">
+                      Your browser does not support embedded MP4/WebM video playback.
+                    </video>
+                    {{#if caption}}
+                      <figcaption class="media-frame__caption">{{caption}}</figcaption>
+                    {{/if}}
+                  </figure>
+                {{/each}}
+              </div>
+            {{/if}}
+
+            <div class="card__actions">
+              <a
+                class="btn btn--primary"
+                href="/contact?serviceLine=ACADEMIC_HELP&amp;referenceTitle={{urlEncode title}}"
+              >
+                Request Similar Project
+              </a>
+            </div>
+          </article>
+        {{/each}}
+      </div>
+    {{/if}}
+  </div>
+</section>

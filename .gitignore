@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.pgdata/
+coverage/
+playwright-report/
+test-results/
+uploads/projects/*
+!uploads/projects/.gitkeep
+!uploads/projects/00000000-0000-4000-8000-00000000010*.png
+!uploads/projects/00000000-0000-4000-8000-00000000010*.mp4

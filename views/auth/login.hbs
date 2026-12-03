@@ -1,0 +1,46 @@
+<section class="container auth-shell">
+  <div class="card auth-card">
+    <h1>Portal Sign In</h1>
+    <p class="auth-card__subtitle">Sign in with your GENZ Tutor or Administrator credentials.</p>
+
+    {{> flash-alert}}
+
+    <div id="login-error-banner" class="alert alert--error" role="alert" hidden>
+      <span id="login-error-text"></span>
+    </div>
+
+    <form id="login-form" class="form-stack" method="post" action="/api/auth/login" novalidate>
+      <input type="hidden" id="login-next" name="next" value="{{nextPath}}">
+
+      <div class="form-group">
+        <label class="form-label" for="login-email">Email Address <span aria-hidden="true">*</span></label>
+        <input
+          class="form-control"
+          id="login-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+          aria-describedby="login-email-error"
+        >
+        <p class="field-error" id="login-email-error" role="alert" hidden></p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password <span aria-hidden="true">*</span></label>
+        <input
+          class="form-control"
+          id="login-password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          aria-describedby="login-password-error"
+        >
+        <p class="field-error" id="login-password-error" role="alert" hidden></p>
+      </div>
+
+      <button type="submit" class="btn btn--primary btn--full">Sign In</button>
+    </form>
+  </div>
+</section>
