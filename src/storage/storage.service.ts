@@ -31,8 +31,11 @@ export class StorageService implements OnModuleInit {
   private readonly uploadDir: string;
 
   constructor(private readonly configService: ConfigService) {
+    const defaultDir = process.env.VERCEL
+      ? '/tmp/uploads/projects'
+      : './uploads/projects';
     const rawDir =
-      this.configService.get<string>('UPLOAD_DIR') || './uploads/projects';
+      this.configService.get<string>('UPLOAD_DIR') || defaultDir;
     this.uploadDir = path.resolve(process.cwd(), rawDir);
   }
 
