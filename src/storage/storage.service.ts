@@ -31,16 +31,18 @@ export class StorageService implements OnModuleInit {
   private readonly uploadDir: string;
 
   constructor(private readonly configService: ConfigService) {
-    const defaultDir = process.env.VERCEL
+    const rawDir = process.env.VERCEL
       ? '/tmp/uploads/projects'
-      : './uploads/projects';
-    const rawDir =
-      this.configService.get<string>('UPLOAD_DIR') || defaultDir;
+      : this.configService.get<string>('UPLOAD_DIR') || './uploads/projects';
     this.uploadDir = path.resolve(process.cwd(), rawDir);
   }
 
   onModuleInit(): void {
-    fs.mkdirSync(this.uploadDir, { recursive: true });
+    try {
+      fs.mkdirSync(this.uploadDir, { recursive: true });
+    } catch {
+      // Ignore on read-only serverless filesystems
+    }
   }
 
   getUploadDir(): string {
